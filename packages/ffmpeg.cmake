@@ -97,6 +97,7 @@ ExternalProject_Add(ffmpeg
         --enable-libvpl
         --enable-libjxl
         --enable-libplacebo
+        --enable-vulkan
         --enable-libzvbi
         --enable-libaribcaption
         --enable-cuda-llvm
