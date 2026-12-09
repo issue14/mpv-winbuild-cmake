@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bit: [i686, x86_64, x86_64_v3, aarch64]
+        bit: [x86_64_v3]
     env:
       BIT: ${{ matrix.bit }}
     container:
@@ -110,7 +110,6 @@ jobs:
         env:
           MPV_TARBALL: ${{ github.event.inputs.mpv_tarball }}
         run: |
-          ninja -C build_$BIT update
           $MPV_TARBALL && ninja -C build_$BIT mpv-release || ninja -C build_$BIT mpv
           $MPV_TARBALL && echo "mpv_ver=$(cat build_$BIT/packages/mpv-release-prefix/VERSION)" >> $GITHUB_OUTPUT || echo "mpv_ver=UNKNOWN" >> $GITHUB_OUTPUT
 
@@ -160,7 +159,7 @@ jobs:
       - name: Cleaning rust toolchain directory
         if: always()
         run: |
-          ninja -C build_$BIT cargo-clean
+          ninja -C build_$BIT cargo-clean || true
 
       - name: Saving clang sysroot cache
         uses: actions/cache/save@main
@@ -192,6 +191,7 @@ jobs:
           key: ${{ secrets.CACHE_VERSION }}-release_${{ matrix.bit }}-${{ github.run_id }}
 
   release:
+    if: false
     name: Upload releases
     runs-on: ubuntu-latest
     needs: build_mpv
@@ -317,6 +317,7 @@ jobs:
           curl -u shinchiro:$GH_TOKEN $CURL_RETRIES -s -o /dev/null -X DELETE -H "Accept: application/vnd.github.v3+json" https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/actions/caches?key=$release_aarch64_key
 
   call_workflow:
+    if: false
     name: Run mpv_gcc
     runs-on: ubuntu-latest
     needs: build_mpv
@@ -339,6 +340,7 @@ jobs:
           EOF
 
   gist:
+    if: false
     name: Gist
     runs-on: ubuntu-latest
     needs: build_mpv
